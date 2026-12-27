@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project by Bekesher — Resume Builder</title>
+<meta name="description" content="Create an elegant, ready-to-share resume. Choose the entrance for men or for women.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .landing { min-height:calc(100vh - 80px); display:flex; flex-direction:column; justify-content:center; padding:10px 16px 50px; }
+  .landing header.hero { margin-bottom:44px; }
+  .landing header.hero h1 { font-size:clamp(2.4rem,6vw,3.8rem); }
+  .doors { display:grid; grid-template-columns:repeat(2, minmax(0, 260px)); justify-content:center; gap:clamp(18px,4vw,40px); }
+  .door {
+    display:grid; place-items:center; aspect-ratio:1/1; border-radius:22px; text-decoration:none; cursor:pointer;
+    border:1px solid rgba(184,147,74,.55); box-shadow:0 14px 40px rgba(20,33,61,.15);
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .door:hover, .door:focus-visible { transform:translateY(-6px); box-shadow:0 24px 55px rgba(20,33,61,.25); outline:0; }
+  .door.man { background:linear-gradient(160deg,var(--navy2),var(--navy)); color:#fff; }
+  .door.woman { background:linear-gradient(160deg,#fffdf9,var(--blush)); color:var(--navy); }
+  .door h2 { font-family:'Playfair Display',serif; font-size:2rem; margin:0; font-weight:700; }
+  .landing .foot { text-align:center; margin-top:42px; color:var(--muted); font-size:.85rem; font-weight:300; }
+  .landing .foot b { color:var(--gold); font-weight:500; }
+  @media (max-width:560px) { .doors { grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; } .door h2 { font-size:1.4rem; } }
+</style>
+</head>
+<body class="page-fade">
+  <nav class="topbar up" style="--d:0">
+    <a class="brand" href="/"><span class="mini" role="img" aria-label="B"><svg viewBox="0 0 40 40" width="26" height="26" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M25 6.5C13 5.5 6.5 12 6.5 20s5.5 13.5 12.5 14c-5.5-1.5-10-6.5-10-14S15 7 25 6.5Z"/><path d="M15 10h8c4 0 6 2.2 6 4.8s-2 4.7-5.5 4.7H24c4.5 0 7 2.3 7 5.3s-2.5 5.2-7 5.2h-9v-.5h2V10.5h-2Zm4 .5v8.5h4c2.5 0 3.6-1.8 3.6-4.2s-1.3-4.3-3.6-4.3Zm0 9v10h5c3 0 4.4-2 4.4-4.7S26.8 20 24 20h-5Z"/></svg></span><span id="brandText">Project by Bekesher</span></a>
+    <div class="right">
+      <a class="pill" href="/admin" aria-label="Administrator login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Admin
+      </a>
+    </div>
+  </nav>
+
+  <main class="landing">
+    <header class="hero">
+      <div class="emblem up" style="--d:1"><img src="/assets/bekesher-logo.png" alt="Bekesher" width="602" height="170"></div>
+      <div class="eyebrow up" style="--d:2" id="eyebrow">✦ Project by Bekesher ✦</div>
+      <h1 class="up" style="--d:3" id="landingTitle">Resume Builder</h1>
+      <div class="ornament up" style="--d:4" aria-hidden="true"><span>◆ ❖ ◆</span></div>
+      <p class="up" style="--d:5" id="landingSubtitle">Choose an option below to get started.</p>
+    </header>
+
+    <div class="doors">
+      <a class="door man up" style="--d:6" href="/resume?for=man" data-g="man">
+        <h2 id="manTitle">For Men</h2>
+      </a>
+      <a class="door woman up" style="--d:7" href="/resume?for=woman" data-g="woman">
+        <h2 id="womanTitle">For Women</h2>
+      </a>
+    </div>
+
+    <p class="foot up" style="--d:8"><b>✦</b> <span id="footer">Your details stay on your device. Nothing you type into the resume is stored.</span></p>
+  </main>
+
+<script type="module">
+  import { loadContent, track, go } from "/assets/common.js";
+  track("pageview", { page: "home" });
+
+  document.querySelectorAll(".door").forEach((d) =>
+    d.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); go(d.getAttribute("href"));
+    }));
+
+  const { site } = await loadContent();
+  const set = (id, v) => { if (v) document.getElementById(id).textContent = v; };
+  set("brandText", site.brand);
+  set("eyebrow", site.brand && `✦ ${site.brand} ✦`);
+  ["landingTitle", "landingSubtitle", "manTitle", "womanTitle", "footer"].forEach((k) => set(k, site[k]));
+</script>
+<script type="module" src="/assets/contact.js"></script>
+</body>
+</html>

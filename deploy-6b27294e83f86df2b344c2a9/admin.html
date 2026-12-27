@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrator — Project by Bekesher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .wrap { max-width:1120px; margin:0 auto; padding:6px clamp(14px,3vw,32px) 80px; }
+  .login { max-width:400px; margin:8vh auto 0; text-align:center; }
+  .login h1 { font-family:'Playfair Display',serif; color:var(--navy); margin:4px 0 6px; font-size:2rem; }
+  .login p { color:var(--muted); margin:0 0 6px; font-weight:300; }
+  .login form { text-align:left; }
+  .login button { width:100%; }
+  .msg { font-size:.88rem; margin-top:12px; min-height:1.2em; }
+  .msg.err { color:#b42318; } .msg.ok { color:#1f7a4d; }
+
+  .dash-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:8px 0 22px; }
+  .dash-head h1 { font-family:'Playfair Display',serif; color:var(--navy); margin:0; font-size:2.2rem; }
+  .dash-head .eyebrow { margin:0 0 4px; }
+  .tabs { display:flex; gap:6px; padding:5px; border-radius:50px; background:rgba(255,255,255,.65); border:1px solid #fff; box-shadow:0 4px 16px rgba(20,33,61,.08); }
+  .tabs button { margin:0; padding:9px 20px; background:transparent; color:var(--navy); box-shadow:none; font-size:.9rem; }
+  .tabs button:hover { transform:none; box-shadow:none; background:rgba(20,33,61,.05); }
+  .tabs button[aria-selected="true"] { background:linear-gradient(135deg,var(--navy2),var(--navy)); color:#fff; }
+  .panel { animation:flowUp .6s var(--ease); }
+
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; }
+  .tile { background:rgba(255,255,255,.9); border:1px solid #fff; border-radius:16px; padding:18px 20px; box-shadow:0 8px 26px rgba(20,33,61,.08); }
+  .tile .k { font-size:.72rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted); font-weight:500; }
+  .tile .v { font-family:'Playfair Display',serif; font-size:2.1rem; color:var(--navy); margin-top:6px; line-height:1; font-variant-numeric:tabular-nums; }
+  .tile .s { font-size:.8rem; color:var(--muted); margin-top:8px; }
+  .tile.accent { background:linear-gradient(135deg,var(--navy2),var(--navy)); color:#fff; }
+  .tile.accent .k, .tile.accent .s { color:rgba(255,255,255,.7); } .tile.accent .v { color:#fff; }
+
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:16px; }
+  .box { background:rgba(255,255,255,.9); border:1px solid #fff; border-radius:16px; padding:20px 22px; box-shadow:0 8px 26px rgba(20,33,61,.08); }
+  .box h3 { margin:0 0 14px; font-family:'Cormorant Garamond',serif; font-size:1.35rem; color:var(--navy); display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .box h3 small { font-family:'Jost',sans-serif; font-size:.78rem; color:var(--muted); font-weight:400; }
+  .legend { display:flex; gap:14px; font-size:.78rem; color:var(--muted); font-family:'Jost',sans-serif; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .chart { width:100%; height:240px; display:block; }
+  .chart text { font:11px 'Jost',sans-serif; fill:#7a8196; }
+  .chart .bar { fill:#c9d3e6; transition:fill .2s; } .chart .bar:hover { fill:var(--navy2); }
+  .bars { display:flex; flex-direction:column; gap:10px; }
+  .brow { display:grid; grid-template-columns:minmax(80px,140px) 1fr 44px; gap:10px; align-items:center; font-size:.88rem; }
+  .brow .lab { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .brow .track { height:8px; border-radius:8px; background:#eef1f6; overflow:hidden; }
+  .brow .fill { height:100%; border-radius:8px; background:linear-gradient(90deg,var(--navy2),var(--navy3)); transform-origin:left; animation:drawLine .9s var(--ease) both; }
+  .brow .num { text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); }
+  .split { display:flex; height:14px; border-radius:10px; overflow:hidden; margin:6px 0 12px; background:#eef1f6; }
+  .split .m { background:var(--navy2); } .split .w { background:var(--gold); }
+  .split-leg { display:flex; justify-content:space-between; font-size:.88rem; }
+  .empty { color:var(--muted); font-size:.9rem; font-style:italic; padding:6px 0; }
+  table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  th { text-align:left; font-weight:500; color:var(--muted); font-size:.72rem; letter-spacing:1.5px; text-transform:uppercase; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td { padding:9px 10px; border-bottom:1px solid #f0f2f7; }
+  .tag { display:inline-block; padding:2px 10px; border-radius:50px; font-size:.75rem; background:#eef2fa; color:var(--navy2); }
+  .tag.r { background:#f6efe1; color:#8a6a2a; }
+  .table-scroll { overflow-x:auto; }
+  .range { margin:0; padding:8px 14px; width:auto; border-radius:50px; font-size:.85rem; }
+
+  /* Questions editor */
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .toolbar .grp { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .toolbar button { margin:0; }
+  .btn-sm { padding:9px 18px; font-size:.86rem; }
+  .ghost { background:#fff; color:var(--navy); box-shadow:0 2px 8px rgba(0,0,0,.08); border:1px solid var(--line); }
+  .ghost:hover { box-shadow:0 6px 16px rgba(0,0,0,.1); }
+  .danger { color:#b42318; }
+  .sec { background:rgba(255,255,255,.92); border:1px solid #fff; border-radius:16px; padding:18px 20px; margin-top:14px; box-shadow:0 8px 26px rgba(20,33,61,.08); }
+  .sec-head { display:flex; gap:10px; align-items:center; }
+  .sec-head input { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:700; color:var(--navy); margin:0; }
+  .icon { margin:0; padding:8px 11px; background:#fff; color:var(--navy); border:1px solid var(--line); box-shadow:none; border-radius:10px; font-size:.85rem; line-height:1; }
+  .icon:hover { transform:none; box-shadow:none; border-color:var(--navy2); }
+  .icon.danger:hover { border-color:#b42318; }
+  .fld { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:10px; background:#fafbfd; }
+  .fld-main { display:grid; grid-template-columns:1fr 190px 170px auto; gap:8px; align-items:center; }
+  .fld-main input, .fld-main select, .fld-more input, .fld-more textarea { margin:0; padding:9px 12px; font-size:.9rem; }
+  .fld-opts { display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-top:10px; font-size:.84rem; color:#444b60; }
+  .fld-opts label { display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
+  .fld-opts input[type=checkbox] { width:auto; margin:0; accent-color:var(--navy2); }
+  .fld-opts .linkish { background:none; border:0; box-shadow:none; color:var(--navy2); padding:0; margin:0 0 0 auto; font-size:.84rem; text-decoration:underline; }
+  .fld-opts .linkish:hover { transform:none; }
+  .fld-more { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .fld-more .full { grid-column:1/-1; }
+  .fld-more .mini-l { font-size:.75rem; color:var(--muted); margin-bottom:4px; display:block; }
+  .moves { display:flex; gap:4px; }
+  .savebar { position:sticky; bottom:16px; margin-top:20px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px 12px 22px; border-radius:50px; background:var(--navy); color:#fff; box-shadow:0 14px 40px rgba(20,33,61,.35); z-index:5; transform:translateY(120%); opacity:0; transition:.4s var(--ease); pointer-events:none; }
+  .savebar.show { transform:none; opacity:1; pointer-events:auto; }
+  .savebar button { margin:0; background:var(--gold); box-shadow:none; }
+  .site-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 18px; }
+  .site-grid .full { grid-column:1/-1; }
+  /* Messages */
+  .badge { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 6px; margin-left:6px; border-radius:20px; background:var(--gold); color:#fff; font-size:.72rem; font-weight:600; line-height:1; vertical-align:1px; }
+  .badge.hidden { display:none; }
+  .notice { display:flex; align-items:center; gap:14px; margin:0 0 18px; padding:14px 18px 14px 20px; border-radius:16px; cursor:pointer; text-align:left; width:100%;
+    background:linear-gradient(135deg,var(--navy2),var(--navy)); color:#fff; border:1px solid var(--gold); box-shadow:0 12px 30px rgba(20,33,61,.22); animation:flowUp .6s var(--ease); font:400 1rem 'Jost',sans-serif; }
+  .notice:hover { transform:translateY(-2px); }
+  .notice svg { width:26px; height:26px; color:var(--gold); flex:none; }
+  .notice b { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:600; }
+  .notice span.go { margin-left:auto; color:var(--gold2); font-size:.88rem; white-space:nowrap; }
+  .mlist { display:flex; flex-direction:column; gap:12px; }
+  .mitem { background:rgba(255,255,255,.92); border:1px solid #fff; border-left:4px solid transparent; border-radius:14px; padding:16px 18px; box-shadow:0 8px 26px rgba(20,33,61,.08); }
+  .mitem.unread { border-left-color:var(--gold); }
+  .mitem .mtop { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .mitem .mname { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:700; color:var(--navy); }
+  .mitem .mdate { font-size:.8rem; color:var(--muted); }
+  .mitem .new { font-size:.68rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); font-weight:600; }
+  .mitem .mtext { margin:8px 0 12px; white-space:pre-wrap; word-wrap:break-word; line-height:1.55; color:var(--ink); }
+  .mitem .mact { display:flex; gap:8px; flex-wrap:wrap; }
+  .thread { display:flex; flex-direction:column; gap:8px; margin:0 0 12px; padding-left:14px; border-left:2px solid var(--line); }
+  .bubble { max-width:85%; padding:9px 13px; border-radius:14px; white-space:pre-wrap; word-wrap:break-word; line-height:1.5; font-size:.94rem; }
+  .bubble.visitor { align-self:flex-start; background:#f3efe6; color:var(--ink); border-bottom-left-radius:4px; }
+  .bubble.admin { align-self:flex-end; background:linear-gradient(135deg,var(--navy2),var(--navy)); color:#fff; border-bottom-right-radius:4px; }
+  .bubble small { display:block; margin-top:4px; font-size:.72rem; opacity:.7; }
+  .replybox { margin:0 0 12px; }
+  .replybox textarea { width:100%; min-height:80px; resize:vertical; margin:0 0 8px; }
+  .replybox .ract { display:flex; gap:8px; justify-content:flex-end; }
+  .replybox .ract button { margin:0; }
+  .login .links { display:flex; justify-content:space-between; gap:10px; margin-top:12px; }
+  .linkbtn { background:none; border:0; box-shadow:none; color:var(--navy2); padding:0; margin:0; width:auto !important; font-size:.86rem; text-decoration:underline; cursor:pointer; }
+  .linkbtn:hover { transform:none; box-shadow:none; color:var(--navy); }
+  .hintbox { margin-top:12px; padding:10px 14px; border-radius:12px; background:#f6efe1; color:#6b5222; font-size:.9rem; text-align:left; }
+  .hintbox b { font-weight:600; }
+  .login .help { font-size:.84rem; color:var(--muted); text-align:left; margin:0 0 10px; line-height:1.5; }
+  .sec-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .mnote { font-size:.82rem; color:var(--muted); margin:0 0 10px; }
+  /* Shared resumes */
+  .sheet-wrap { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  .sheet { font-size:.84rem; min-width:100%; }
+  .sheet th { position:sticky; top:0; background:#f7f8fb; z-index:1; white-space:nowrap; border-right:1px solid #eceff5; }
+  .sheet td { vertical-align:top; white-space:pre-wrap; min-width:120px; max-width:280px; border-right:1px solid #f0f2f7; }
+  .sheet td.nowrap { white-space:nowrap; min-width:0; }
+  .sheet tr:hover td { background:#fbf8f0; }
+  .sheet .icon { padding:6px 9px; font-size:.78rem; }
+  .viewer { position:fixed; inset:0; z-index:40; background:rgba(14,22,40,.72); display:flex; flex-direction:column; align-items:center; padding:20px; overflow:auto; }
+  .viewer .vbar { display:flex; gap:8px; align-items:center; width:min(816px,100%); margin-bottom:12px; color:#fff; }
+  .viewer .vbar b { font-family:'Playfair Display',serif; font-size:1.2rem; margin-right:auto; }
+  .viewer .vbar button, .viewer .vbar a { margin:0; }
+  .viewer img { width:min(816px,100%); height:auto; background:#fff; box-shadow:0 20px 60px rgba(0,0,0,.4); border-radius:4px; }
+  .viewer .details { width:min(816px,100%); background:#fff; border-radius:12px; padding:16px 20px; margin-top:14px; }
+  .viewer .details dt { font-size:.72rem; letter-spacing:1.4px; text-transform:uppercase; color:var(--muted); margin-top:10px; }
+  .viewer .details dd { margin:2px 0 0; white-space:pre-wrap; }
+  @media (max-width:760px) {
+    .fld-main { grid-template-columns:1fr 1fr; } .fld-main > :first-child { grid-column:1/-1; }
+    .fld-more, .site-grid { grid-template-columns:1fr; }
+    .dash-head h1 { font-size:1.8rem; }
+  }
+</style>
+</head>
+<body class="page-fade">
+  <nav class="topbar up" style="--d:0">
+    <a class="brand" href="/"><span class="mini" role="img" aria-label="B"><svg viewBox="0 0 40 40" width="26" height="26" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M25 6.5C13 5.5 6.5 12 6.5 20s5.5 13.5 12.5 14c-5.5-1.5-10-6.5-10-14S15 7 25 6.5Z"/><path d="M15 10h8c4 0 6 2.2 6 4.8s-2 4.7-5.5 4.7H24c4.5 0 7 2.3 7 5.3s-2.5 5.2-7 5.2h-9v-.5h2V10.5h-2Zm4 .5v8.5h4c2.5 0 3.6-1.8 3.6-4.2s-1.3-4.3-3.6-4.3Zm0 9v10h5c3 0 4.4-2 4.4-4.7S26.8 20 24 20h-5Z"/></svg></span><span>Administrator</span></a>
+    <div class="right">
+      <a class="pill" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button class="pill hidden" id="logout" style="margin:0">Sign out</button>
+    </div>
+  </nav>
+
+  <!-- Login -->
+  <section id="loginView" class="hidden">
+    <div class="card login up" style="--d:1">
+      <div class="emblem"><img src="/assets/bekesher-logo.png" alt="Bekesher" width="602" height="170"></div>
+      <div class="eyebrow">✦ Administrator ✦</div>
+      <h1>Welcome back</h1>
+      <form id="loginForm">
+        <label class="lbl">Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+        <button type="submit">Sign in</button>
+        <div class="links">
+          <button type="button" class="linkbtn" id="hintBtn">Show password hint</button>
+          <button type="button" class="linkbtn" id="forgotBtn">Forgot password?</button>
+        </div>
+        <div class="hintbox hidden" id="hintBox" role="status"></div>
+        <div class="msg" id="loginMsg" role="alert"></div>
+      </form>
+      <form id="resetForm" class="hidden">
+        <p class="help">Enter your <b>recovery key</b> — the original administrator password that was first set up for this site — then choose a new password.</p>
+        <label class="lbl">Recovery key<input type="password" name="recoveryKey" autocomplete="off" required></label>
+        <label class="lbl">New password<input type="password" name="newPassword" autocomplete="new-password" required></label>
+        <label class="lbl">Confirm new password<input type="password" name="confirm" autocomplete="new-password" required></label>
+        <label class="lbl">Password hint (optional)<input name="hint" maxlength="200" placeholder="Something only you would understand"></label>
+        <button type="submit">Reset password &amp; sign in</button>
+        <div class="links"><button type="button" class="linkbtn" id="backBtn">← Back to sign in</button></div>
+        <div class="msg" id="resetMsg" role="alert"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <main id="dashView" class="wrap hidden">
+    <div class="dash-head up" style="--d:1">
+      <div><div class="eyebrow">✦ Project by Bekesher ✦</div><h1>Dashboard</h1></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button role="tab" data-tab="questions" aria-selected="false">Questions</button>
+        <button role="tab" data-tab="site" aria-selected="false">Site texts</button>
+        <button role="tab" data-tab="resumes" aria-selected="false">Resumes</button>
+        <button role="tab" data-tab="messages" aria-selected="false">Messages<span class="badge hidden" id="msgBadge"></span></button>
+        <button role="tab" data-tab="security" aria-selected="false">Password</button>
+      </div>
+    </div>
+
+    <div id="msgNotice"></div>
+    <section id="tab-overview" class="panel"></section>
+    <section id="tab-questions" class="panel hidden"></section>
+    <section id="tab-site" class="panel hidden"></section>
+    <section id="tab-resumes" class="panel hidden"></section>
+    <section id="tab-messages" class="panel hidden"></section>
+    <section id="tab-security" class="panel hidden"></section>
+  </main>
+
+<script type="module">
+import { DEFAULT_QUESTIONS, DEFAULT_SITE, FIELD_TYPES, DISPLAY_TYPES } from "/shared/defaults.js";
+import { loadContent } from "/assets/common.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k in el) el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  kids.flat().forEach((c) => c != null && el.append(c));
+  return el;
+}
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, { ...opts, headers: { "content-type": "application/json", ...(opts.headers || {}) } });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "/api/admin/login") { showLogin(); throw new Error("Session expired, please sign in again."); }
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+};
+const nf = new Intl.NumberFormat();
+
+// ---------- Auth ----------
+function showLogin(msg) {
+  $("#dashView").classList.add("hidden"); $("#logout").classList.add("hidden");
+  $("#loginView").classList.remove("hidden");
+  if (msg) { $("#loginMsg").textContent = msg; $("#loginMsg").className = "msg err"; }
+}
+function showDash() {
+  $("#loginView").classList.add("hidden");
+  $("#dashView").classList.remove("hidden"); $("#logout").classList.remove("hidden");
+  loadOverview(); initEditors(); loadMessages(true);
+}
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector("button"), msg = $("#loginMsg");
+  btn.disabled = true; msg.textContent = "";
+  try {
+    await api("/api/admin/login", { method: "POST", body: JSON.stringify({ password: e.target.password.value }) });
+    e.target.reset(); showDash();
+  } catch (err) { msg.textContent = err.message; msg.className = "msg err"; }
+  btn.disabled = false;
+});
+$("#hintBtn").addEventListener("click", async () => {
+  const box = $("#hintBox");
+  try {
+    const { hint } = await api("/api/admin/hint");
+    box.replaceChildren(...(hint ? [h("b", { textContent: "Hint: " }), hint] : ["No password hint has been set yet."]));
+  } catch (err) { box.textContent = err.message; }
+  box.classList.remove("hidden");
+});
+function showReset(on) {
+  $("#loginForm").classList.toggle("hidden", on);
+  $("#resetForm").classList.toggle("hidden", !on);
+  $("#resetMsg").textContent = "";
+  (on ? $("#resetForm").recoveryKey : $("#loginForm").password).focus();
+}
+$("#forgotBtn").addEventListener("click", () => showReset(true));
+$("#backBtn").addEventListener("click", () => showReset(false));
+$("#resetForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector("button[type=submit]"), msg = $("#resetMsg");
+  msg.textContent = "";
+  if (f.newPassword.value !== f.confirm.value) { msg.textContent = "The two new passwords don't match."; msg.className = "msg err"; return; }
+  btn.disabled = true;
+  try {
+    await api("/api/admin/reset", { method: "POST", body: JSON.stringify({ recoveryKey: f.recoveryKey.value, newPassword: f.newPassword.value, hint: f.hint.value }) });
+    f.reset(); showReset(false); showDash(); toast("Password reset — you're signed in");
+  } catch (err) { msg.textContent = err.message; msg.className = "msg err"; }
+  btn.disabled = false;
+});
+$("#logout").addEventListener("click", async () => { await fetch("/api/admin/logout", { method: "POST" }); showLogin(); });
+
+// ---------- Tabs ----------
+function openTab(name) {
+  document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === name));
+  document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("hidden", p.id !== "tab-" + name));
+  if (name === "messages") { $("#msgNotice").replaceChildren(); loadMessages(); }
+  if (name === "security") loadSecurity();
+  if (name === "resumes") loadSubmissions();
+}
+document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+
+// ---------- Overview ----------
+let range = 30;
+async function loadOverview() {
+  const root = $("#tab-overview");
+  if (!root.children.length) root.append(h("div", { class: "tiles" }, [1,2,3,4,5].map(() => h("div", { class: "skeleton", style: "height:110px;margin:0;border-radius:16px" }))));
+  let s;
+  try { s = await api(`/api/admin/stats?days=${range}`); }
+  catch (err) { root.replaceChildren(h("div", { class: "box empty", textContent: err.message })); return; }
+  renderOverview(root, s);
+}
+
+function tile(k, v, sub, accent) {
+  return h("div", { class: "tile" + (accent ? " accent" : "") }, h("div", { class: "k", textContent: k }), h("div", { class: "v", textContent: nf.format(v || 0) }), sub ? h("div", { class: "s", textContent: sub }) : null);
+}
+
+function barsList(items) {
+  if (!items?.length) return h("div", { class: "empty", textContent: "No data yet." });
+  const max = Math.max(...items.map((i) => i.count));
+  return h("div", { class: "bars" }, items.map((i, n) => h("div", { class: "brow" },
+    h("span", { class: "lab", title: i.label, textContent: i.label }),
+    h("span", { class: "track" }, h("span", { class: "fill", style: `display:block;width:${(i.count / max) * 100}%;animation-delay:${n * 60}ms` })),
+    h("span", { class: "num", textContent: nf.format(i.count) }))));
+}
+
+function dailyChart(daily) {
+  const NS = "http://www.w3.org/2000/svg";
+  const s = (tag, attrs = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+  const W = 760, H = 240, P = { l: 34, r: 10, t: 12, b: 26 };
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": "Daily visits" });
+  const max = Math.max(4, ...daily.map((d) => d.pageviews));
+  const nice = Math.ceil(max / 4) * 4;
+  const iw = W - P.l - P.r, ih = H - P.t - P.b, bw = iw / daily.length;
+  for (let i = 0; i <= 4; i++) {
+    const y = P.t + ih - (ih * i) / 4;
+    svg.append(s("line", { x1: P.l, x2: W - P.r, y1: y, y2: y, stroke: "#eceff5" }), s("text", { x: P.l - 8, y: y + 4, "text-anchor": "end" }, nf.format((nice * i) / 4)));
+  }
+  const pts = [];
+  daily.forEach((d, i) => {
+    const x = P.l + i * bw, bh = (d.pageviews / nice) * ih;
+    const r = s("rect", { class: "bar", x: x + bw * 0.18, width: Math.max(1, bw * 0.64), y: P.t + ih - bh, height: bh, rx: Math.min(4, bw * 0.2) });
+    r.append(s("title", {}, `${d.day}\n${d.pageviews} page views · ${d.visitors} visitors · ${d.resumes} resumes`));
+    svg.append(r);
+    pts.push(`${x + bw / 2},${P.t + ih - (d.visitors / nice) * ih}`);
+    const every = Math.ceil(daily.length / 8);
+    if (i % every === 0) svg.append(s("text", { x: x + bw / 2, y: H - 6, "text-anchor": "middle" }, new Date(d.day + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" })));
+  });
+  svg.append(s("polyline", { points: pts.join(" "), fill: "none", stroke: "#b8934a", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  return svg;
+}
+
+function renderOverview(root, s) {
+  const t = s.totals, entries = t.man_entries + t.woman_entries;
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const rangeSel = h("select", { class: "range", onchange: (e) => { range = Number(e.target.value); loadOverview(); } },
+    [[7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"], [365, "Last year"]].map(([v, l]) => h("option", { value: v, textContent: l, selected: v === range })));
+  const since = s.allTime.first_seen ? new Date(s.allTime.first_seen).toLocaleDateString(undefined, { dateStyle: "medium" }) : null;
+
+  root.replaceChildren(
+    h("div", { class: "toolbar" }, h("div", { class: "lbl", style: "margin:0", textContent: since ? `Tracking since ${since}` : "No visits recorded yet — share your site to start collecting statistics." }), rangeSel),
+    h("div", { class: "tiles" },
+      tile("Visitors today", s.today.visitors, `${nf.format(s.today.pageviews)} page views today`, true),
+      tile("Unique visitors", t.visitors, `in the last ${s.days} days`),
+      tile("Page views", t.pageviews, `in the last ${s.days} days`),
+      tile("Resumes created", t.resumes, `${pct(t.resumes, entries)}% of form visits`),
+      tile("All-time visits", s.allTime.pageviews, `${nf.format(s.allTime.visitors)} visitors · ${nf.format(s.allTime.resumes)} resumes`)),
+    h("div", { class: "box", style: "margin-top:16px" },
+      h("h3", {}, "Daily traffic", h("span", { class: "legend" }, h("span", {}, h("i", { style: "background:#c9d3e6" }), "Page views"), h("span", {}, h("i", { style: "background:#b8934a" }), "Unique visitors"))),
+      dailyChart(s.daily)),
+    h("div", { class: "grid2" },
+      h("div", { class: "box" }, h("h3", {}, "Entrances", h("small", { textContent: `${nf.format(entries)} form visits` })),
+        entries ? [
+          h("div", { class: "split" }, h("span", { class: "m", style: `width:${pct(t.man_entries, entries)}%` }), h("span", { class: "w", style: `width:${pct(t.woman_entries, entries)}%` })),
+          h("div", { class: "split-leg" },
+            h("span", {}, h("b", { textContent: "Men " }), `${nf.format(t.man_entries)} (${pct(t.man_entries, entries)}%)`),
+            h("span", {}, h("b", { textContent: "Women " }), `${nf.format(t.woman_entries)} (${pct(t.woman_entries, entries)}%)`)),
+          h("div", { class: "split-leg", style: "margin-top:10px;color:var(--muted);font-size:.82rem" },
+            h("span", { textContent: `${nf.format(t.man_resumes)} resumes created` }), h("span", { textContent: `${nf.format(t.woman_resumes)} resumes created` })),
+        ] : h("div", { class: "empty", textContent: "No one has entered yet." })),
+      h("div", { class: "box" }, h("h3", {}, "Countries"), barsList(s.countries)),
+      h("div", { class: "box" }, h("h3", {}, "Devices"), barsList(s.devices)),
+      h("div", { class: "box" }, h("h3", {}, "Browsers"), barsList(s.browsers)),
+      h("div", { class: "box" }, h("h3", {}, "Where visitors came from"), barsList(s.referrers)),
+      h("div", { class: "box" }, h("h3", {}, "Pages viewed"), barsList(s.pages.map((p) => ({ ...p, label: { home: "Home (entrances)", resume: "Resume form", admin: "Admin" }[p.label] || p.label }))))),
+    h("div", { class: "box", style: "margin-top:16px" }, h("h3", {}, "Recent activity", h("small", { textContent: "Latest 25 events" })),
+      s.recent.length ? h("div", { class: "table-scroll" }, h("table", {},
+        h("thead", {}, h("tr", {}, ["When", "Activity", "Entrance", "Location", "Device", "From"].map((c) => h("th", { textContent: c })))),
+        h("tbody", {}, s.recent.map((e) => h("tr", {},
+          h("td", { textContent: new Date(e.created_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) }),
+          h("td", {}, e.type === "resume_created" ? h("span", { class: "tag r", textContent: "Created resume" }) : h("span", { class: "tag", textContent: `Viewed ${e.page === "home" ? "home" : e.page === "resume" ? "form" : e.page}` })),
+          h("td", { textContent: e.gender === "man" ? "Men" : e.gender === "woman" ? "Women" : "—" }),
+          h("td", { textContent: [e.city, e.country].filter(Boolean).join(", ") || "—" }),
+          h("td", { textContent: [e.device, e.browser].filter(Boolean).join(" · ") || "—" }),
+          h("td", { textContent: e.referrer || "Direct" }))))))
+        : h("div", { class: "empty", textContent: "Nothing yet." })));
+}
+
+// ---------- Questions editor ----------
+let content, gender = "man", draft, dirty = false;
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const uid = () => "f" + Math.random().toString(36).slice(2, 8);
+
+async function initEditors() {
+  content = await loadContent();
+  draft = clone(content.questions[gender]);
+  renderQuestions(); renderSite();
+}
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+const markDirty = () => { dirty = true; $("#savebar")?.classList.add("show"); };
+
+function move(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; renderQuestions(); markDirty(); }
+
+function fieldEditor(sec, f, i) {
+  let open = false;
+  const more = h("div", { class: "fld-more hidden" });
+  const renderMore = () => {
+    more.replaceChildren(
+      h("label", {}, h("span", { class: "mini-l", textContent: "Heading on the resume (optional)" }), h("input", { value: f.resumeLabel || "", placeholder: f.label, oninput: (e) => { f.resumeLabel = e.target.value; markDirty(); } })),
+      h("label", {}, h("span", { class: "mini-l", textContent: "Placeholder hint (optional)" }), h("input", { value: f.placeholder || "", oninput: (e) => { f.placeholder = e.target.value; markDirty(); } })),
+      f.type === "select" ? h("label", { class: "full" }, h("span", { class: "mini-l", textContent: "Dropdown options — one per line (add \"Other\" to let visitors type their own answer)" }),
+        h("textarea", { value: (f.options || []).join("\n"), style: "min-height:90px", oninput: (e) => { f.options = e.target.value.split("\n").map((x) => x.trim()).filter(Boolean); markDirty(); } })) : null);
+  };
+  renderMore();
+  const typeSel = h("select", { onchange: (e) => { f.type = e.target.value; if (f.type === "select" && !f.options) f.options = ["Option 1", "Option 2"]; renderMore(); markDirty(); } },
+    Object.entries(FIELD_TYPES).map(([v, l]) => h("option", { value: v, textContent: l, selected: f.type === v })));
+  const dispSel = h("select", { title: "How it appears on the resume", onchange: (e) => { f.display = e.target.value; markDirty(); } },
+    Object.entries(DISPLAY_TYPES).map(([v, l]) => h("option", { value: v, textContent: l, selected: (f.display || "section") === v })));
+  return h("div", { class: "fld" },
+    h("div", { class: "fld-main" },
+      h("input", { value: f.label, placeholder: "Question", "aria-label": "Question", oninput: (e) => { f.label = e.target.value; markDirty(); } }),
+      typeSel, dispSel,
+      h("div", { class: "moves" },
+        h("button", { type: "button", class: "icon", title: "Move up", textContent: "↑", onclick: () => move(sec.fields, i, -1) }),
+        h("button", { type: "button", class: "icon", title: "Move down", textContent: "↓", onclick: () => move(sec.fields, i, 1) }),
+        h("button", { type: "button", class: "icon danger", title: "Delete question", textContent: "✕", onclick: () => { if (confirm(`Delete “${f.label}”?`)) { sec.fields.splice(i, 1); renderQuestions(); markDirty(); } } }))),
+    h("div", { class: "fld-opts" },
+      h("label", {}, h("input", { type: "checkbox", checked: !!f.required, onchange: (e) => { f.required = e.target.checked; markDirty(); } }), "Required"),
+      h("label", {}, h("input", { type: "checkbox", checked: f.width === "half", onchange: (e) => { f.width = e.target.checked ? "half" : undefined; markDirty(); } }), "Half width (sits beside the next one)"),
+      h("button", { type: "button", class: "linkish", textContent: "More options", onclick: (e) => { open = !open; more.classList.toggle("hidden", !open); e.target.textContent = open ? "Fewer options" : "More options"; } })),
+    more);
+}
+
+function renderQuestions() {
+  const root = $("#tab-questions");
+  const genderBtns = h("div", { class: "tabs" }, [["man", "Men's questions"], ["woman", "Women's questions"]].map(([g, l]) =>
+    h("button", { type: "button", "aria-selected": String(g === gender), textContent: l, onclick: () => {
+      if (g === gender) return;
+      if (dirty && !confirm("You have unsaved changes. Discard them?")) return;
+      gender = g; draft = clone(content.questions[g]); dirty = false; renderQuestions();
+    } })));
+  const other = gender === "man" ? "woman" : "man";
+  root.replaceChildren(
+    h("div", { class: "toolbar" }, genderBtns,
+      h("div", { class: "grp" },
+        h("a", { class: "pill", href: `/resume?for=${gender}`, target: "_blank", rel: "noopener", textContent: "Preview live form ↗" }),
+        h("button", { type: "button", class: "btn-sm ghost", textContent: `Copy from ${other === "man" ? "men's" : "women's"}`, onclick: () => {
+          if (!confirm(`Replace these questions with a copy of the ${other === "man" ? "men's" : "women's"} questions?`)) return;
+          draft = clone(content.questions[other]); renderQuestions(); markDirty(); } }),
+        h("button", { type: "button", class: "btn-sm ghost danger", textContent: "Restore defaults", onclick: async () => {
+          if (!confirm("Restore the original default questions? Your custom questions for this entrance will be lost.")) return;
+          const r = await api(`/api/admin/questions/${gender}`, { method: "DELETE" });
+          content.questions[gender] = r.questions; draft = clone(r.questions); dirty = false; renderQuestions(); toast("Defaults restored"); } }))),
+    h("div", { class: "box" }, h("label", { class: "lbl", style: "margin:0" }, "Intro text under the heading",
+      h("input", { value: draft.intro || "", oninput: (e) => { draft.intro = e.target.value; markDirty(); } }))),
+    ...draft.sections.map((sec, si) => h("div", { class: "sec" },
+      h("div", { class: "sec-head" },
+        h("input", { value: sec.title, "aria-label": "Section title", oninput: (e) => { sec.title = e.target.value; markDirty(); } }),
+        h("div", { class: "moves" },
+          h("button", { type: "button", class: "icon", title: "Move section up", textContent: "↑", onclick: () => move(draft.sections, si, -1) }),
+          h("button", { type: "button", class: "icon", title: "Move section down", textContent: "↓", onclick: () => move(draft.sections, si, 1) }),
+          h("button", { type: "button", class: "icon danger", title: "Delete section", textContent: "✕", onclick: () => { if (confirm(`Delete the section “${sec.title}” and all its questions?`)) { draft.sections.splice(si, 1); renderQuestions(); markDirty(); } } }))),
+      sec.fields.length ? sec.fields.map((f, i) => fieldEditor(sec, f, i)) : h("div", { class: "empty", style: "margin-top:10px", textContent: "No questions in this section yet." }),
+      h("button", { type: "button", class: "add", textContent: "+ Add question", onclick: () => { sec.fields.push({ id: uid(), label: "New question", type: "text", display: "section" }); renderQuestions(); markDirty(); } }))),
+    h("button", { type: "button", class: "add", style: "margin-top:16px", textContent: "+ Add section", onclick: () => { draft.sections.push({ id: uid(), title: "New section", fields: [] }); renderQuestions(); markDirty(); } }),
+    h("div", { class: "savebar" + (dirty ? " show" : ""), id: "savebar" }, h("span", { textContent: "You have unsaved changes" }),
+      h("span", {}, h("button", { type: "button", class: "btn-sm", style: "background:transparent;margin-right:6px", textContent: "Discard", onclick: () => { draft = clone(content.questions[gender]); dirty = false; renderQuestions(); } }),
+        h("button", { type: "button", class: "btn-sm", textContent: "Save changes", onclick: saveQuestions }))));
+}
+
+async function saveQuestions(e) {
+  const btn = e.target; btn.disabled = true;
+  try {
+    const r = await api(`/api/admin/questions/${gender}`, { method: "PUT", body: JSON.stringify(draft) });
+    content.questions[gender] = r.questions; draft = clone(r.questions); dirty = false; renderQuestions(); toast("Questions saved — live on the site now");
+  } catch (err) { toast(err.message, true); btn.disabled = false; }
+}
+
+// ---------- Site texts ----------
+const SITE_LABELS = {
+  brand: "Brand name", landingTitle: "Home page headline", landingSubtitle: "Home page description",
+  manTitle: "Men's entrance title", manText: "Men's entrance description",
+  womanTitle: "Women's entrance title", womanText: "Women's entrance description", footer: "Home page footer note",
+};
+function renderSite() {
+  const root = $("#tab-site");
+  const site = { ...DEFAULT_SITE, ...content.site };
+  const f = h("form", { class: "card" },
+    h("div", { class: "site-grid" }, Object.keys(DEFAULT_SITE).map((k) => h("label", { class: "lbl" + (["landingSubtitle", "footer", "brand", "landingTitle"].includes(k) ? " full" : "") }, SITE_LABELS[k] || k,
+      k === "landingSubtitle" ? h("textarea", { name: k, value: site[k] || "" }) : h("input", { name: k, value: site[k] || "" })))),
+    h("div", {}, h("button", { type: "submit", textContent: "Save texts" }),
+      h("button", { type: "button", class: "secondary", textContent: "Restore defaults", onclick: async () => {
+        if (!confirm("Restore the original texts?")) return;
+        const r = await api("/api/admin/site", { method: "DELETE" }); content.site = r.site; renderSite(); toast("Texts restored"); } }),
+      h("a", { class: "pill", href: "/", target: "_blank", rel: "noopener", style: "margin-left:10px", textContent: "View home page ↗" })));
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try { const r = await api("/api/admin/site", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(f))) }); content.site = r.site; toast("Texts saved"); }
+    catch (err) { toast(err.message, true); }
+  });
+  root.replaceChildren(f);
+}
+
+// ---------- Messages ----------
+const chatIcon = () => { const d = document.createElement("span"); d.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.3 9.3 9.3 0 0 1-3.6-.7L3 21l1.6-4.6A8 8 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3.2a8.4 8.4 0 0 1 9 8.3Z"/></svg>`; return d.firstChild; };
+let msgs = [];
+function setUnread(n) {
+  const b = $("#msgBadge");
+  b.textContent = n > 99 ? "99+" : String(n);
+  b.classList.toggle("hidden", !n);
+}
+async function loadMessages(notify) {
+  let data;
+  try { data = await api("/api/admin/messages"); } catch (err) { if (!notify) $("#tab-messages").replaceChildren(h("div", { class: "box empty", textContent: err.message })); return; }
+  msgs = data.messages;
+  setUnread(data.unread);
+  if (notify && data.unread) {
+    $("#msgNotice").replaceChildren(h("button", { type: "button", class: "notice", onclick: () => openTab("messages") },
+      chatIcon(),
+      h("div", {}, h("b", { textContent: `You have ${data.unread} new message${data.unread === 1 ? "" : "s"}` })),
+      h("span", { class: "go", textContent: "Read now →" })));
+  }
+  renderMessages();
+}
+const openReply = new Set();
+const drafts = new Map();
+function renderMessages() {
+  const root = $("#tab-messages");
+  if (!msgs.length) return root.replaceChildren(h("div", { class: "box empty", textContent: "No messages yet. When visitors send you a message from the site, it appears here." }));
+  const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const refreshUnread = () => setUnread(msgs.filter((x) => !x.read).length);
+  root.replaceChildren(h("div", { class: "mlist" }, msgs.map((m) => {
+    const replying = openReply.has(m.id);
+    let box = null;
+    if (replying) {
+      const ta = h("textarea", { "data-reply-for": m.id, placeholder: `Write your reply to ${m.name}…`, maxLength: 4000, value: drafts.get(m.id) || "", oninput: (e) => drafts.set(m.id, e.target.value) });
+      const send = h("button", { type: "button", textContent: "Send reply", onclick: async () => {
+        const text = ta.value.trim();
+        if (!text) { ta.focus(); return toast("Please write a reply.", true); }
+        send.disabled = true; send.textContent = "Sending…";
+        try {
+          const r = await api(`/api/admin/messages/${m.id}/reply`, { method: "POST", body: JSON.stringify({ message: text }) });
+          m.replies.push(r.reply); m.read = true; drafts.delete(m.id); openReply.delete(m.id);
+          refreshUnread(); renderMessages(); toast(`Reply sent to ${m.name}`);
+        } catch (err) { toast(err.message, true); send.disabled = false; send.textContent = "Send reply"; }
+      } });
+      box = h("div", { class: "replybox" }, ta, h("div", { class: "ract" },
+        h("button", { type: "button", class: "icon", textContent: "Cancel", onclick: () => { openReply.delete(m.id); renderMessages(); } }), send));
+    }
+    return h("article", { class: "mitem" + (m.read ? "" : " unread") },
+      h("div", { class: "mtop" },
+        h("span", { class: "mname", textContent: m.name }),
+        m.phone ? h("a", { class: "mdate", href: "tel:" + m.phone.replace(/[^\d+]/g, ""), textContent: "📞 " + m.phone }) : null,
+        h("span", { class: "mdate", textContent: fmt.format(new Date(m.createdAt)) }),
+        m.read ? null : h("span", { class: "new", textContent: "New" })),
+      h("p", { class: "mtext", textContent: m.message }),
+      m.replies.length ? h("div", { class: "thread" }, m.replies.map((r) => h("div", { class: "bubble " + r.sender },
+        r.body, h("small", { textContent: `${r.sender === "admin" ? "You" : m.name} · ${fmt.format(new Date(r.createdAt))}` })))) : null,
+      m.canReply ? null : h("p", { class: "mnote", textContent: "This message was sent before replies were available, so it can't be answered on the site." }),
+      box,
+      h("div", { class: "mact" },
+        m.canReply && !replying ? h("button", { type: "button", textContent: "Reply", style: "margin:0", onclick: () => { openReply.add(m.id); renderMessages(); setTimeout(() => $(`[data-reply-for="${m.id}"]`)?.focus(), 30); } }) : null,
+        h("button", { type: "button", class: "icon", textContent: m.read ? "Mark as unread" : "Mark as read", onclick: async () => {
+          try { await api(`/api/admin/messages/${m.id}`, { method: "PATCH", body: JSON.stringify({ read: !m.read }) }); m.read = !m.read; refreshUnread(); renderMessages(); }
+          catch (err) { toast(err.message, true); }
+        } }),
+        h("button", { type: "button", class: "icon danger", textContent: "Delete", onclick: async () => {
+          if (!confirm(`Delete the conversation with ${m.name}?`)) return;
+          try { await api(`/api/admin/messages/${m.id}`, { method: "DELETE" }); msgs = msgs.filter((x) => x !== m); refreshUnread(); renderMessages(); }
+          catch (err) { toast(err.message, true); }
+        } })));
+  })));
+}
+
+// ---------- Shared resumes (visitors who ticked the consent box) ----------
+let subs = [], subGender = "all";
+async function loadSubmissions() {
+  const root = $("#tab-resumes");
+  if (!root.children.length) root.append(h("div", { class: "skeleton", style: "height:200px;border-radius:16px" }));
+  try { subs = (await api("/api/admin/submissions")).submissions; }
+  catch (err) { root.replaceChildren(h("div", { class: "box empty", textContent: err.message })); return; }
+  renderSubmissions();
+}
+const subFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const gLabel = (g) => (g === "woman" ? "Women" : "Men");
+// Columns are every question label, in the order they first appear in the shared answers.
+function sheetColumns(list) {
+  const cols = [];
+  list.forEach((s) => s.answers.forEach((a) => { if (!cols.includes(a.label)) cols.push(a.label); }));
+  return cols;
+}
+const answerOf = (s, label) => s.answers.find((a) => a.label === label)?.value || "";
+
+function downloadCsv(list, cols) {
+  const esc = (v) => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const header = ["Shared on", "Entrance", "Country", ...cols];
+  const lines = [header, ...list.map((s) => [subFmt.format(new Date(s.updatedAt)), gLabel(s.gender), s.country || "", ...cols.map((c) => answerOf(s, c))])];
+  const csv = "\ufeff" + lines.map((r) => r.map(esc).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const a = h("a", { href: url, download: `bekesher-resumes-${subGender}-${new Date().toISOString().slice(0, 10)}.csv` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function openViewer(s) {
+  const close = () => { v.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  const imgUrl = `/api/admin/submissions/${s.id}/image`;
+  const file = `${(s.name || "resume").replace(/[^\p{L}\p{N}]+/gu, "-")}-resume.jpg`;
+  const v = h("div", { class: "viewer", role: "dialog", "aria-modal": "true", onclick: (e) => { if (e.target === v) close(); } },
+    h("div", { class: "vbar" }, h("b", { textContent: s.name || "Resume" }),
+      s.hasImage ? h("a", { class: "pill", href: imgUrl, download: file, textContent: "Download" }) : null,
+      h("button", { type: "button", class: "pill", textContent: "Close ✕", onclick: close })),
+    s.hasImage ? h("img", { src: imgUrl, alt: `Resume of ${s.name || "visitor"}` }) : h("div", { class: "details", textContent: "The resume picture could not be saved for this entry. All answers are below." }),
+    h("dl", { class: "details" }, s.answers.filter((a) => a.value).map((a) => [h("dt", { textContent: a.label }), h("dd", { textContent: a.value })])));
+  document.addEventListener("keydown", onKey);
+  document.body.append(v);
+}
+
+function renderSubmissions() {
+  const root = $("#tab-resumes");
+  const list = subs.filter((s) => subGender === "all" || s.gender === subGender);
+  const cols = sheetColumns(list);
+  const count = (g) => subs.filter((s) => g === "all" || s.gender === g).length;
+  const filter = h("div", { class: "tabs" }, [["all", "All"], ["man", "Men"], ["woman", "Women"]].map(([g, l]) =>
+    h("button", { type: "button", "aria-selected": String(subGender === g), textContent: `${l} (${count(g)})`, onclick: () => { subGender = g; renderSubmissions(); } })));
+  const toolbar = h("div", { class: "toolbar" }, filter,
+    h("div", { class: "grp" },
+      h("button", { type: "button", class: "ghost btn-sm", textContent: "↻ Refresh", onclick: loadSubmissions }),
+      h("button", { type: "button", class: "btn-sm", textContent: "⬇ Download sheet (Excel / Google Sheets)", disabled: !list.length, onclick: () => downloadCsv(list, cols) })));
+  if (!list.length) {
+    return root.replaceChildren(toolbar, h("div", { class: "box empty", textContent: subs.length ? "No resumes in this group yet." : "No shared resumes yet. When a visitor ticks “I agree to share my information and resume with the Bekesher team” and creates their resume, it appears here." }));
+  }
+  const table = h("table", { class: "sheet" },
+    h("thead", {}, h("tr", {}, ["Resume", "Shared on", "Entrance", "Country", ...cols, ""].map((c) => h("th", { textContent: c })))),
+    h("tbody", {}, list.map((s) => h("tr", {},
+      h("td", { class: "nowrap" }, h("button", { type: "button", class: "icon", textContent: "View resume", onclick: () => openViewer(s) })),
+      h("td", { class: "nowrap", textContent: subFmt.format(new Date(s.updatedAt)) }),
+      h("td", { class: "nowrap" }, h("span", { class: "tag" + (s.gender === "woman" ? " r" : ""), textContent: gLabel(s.gender) })),
+      h("td", { class: "nowrap", textContent: s.country || "—" }),
+      cols.map((c) => h("td", { textContent: answerOf(s, c) })),
+      h("td", { class: "nowrap" }, h("button", { type: "button", class: "icon danger", textContent: "Delete", onclick: async () => {
+        if (!confirm(`Delete the shared resume of ${s.name || "this visitor"}?`)) return;
+        try { await api(`/api/admin/submissions/${s.id}`, { method: "DELETE" }); subs = subs.filter((x) => x !== s); renderSubmissions(); toast("Deleted"); }
+        catch (err) { toast(err.message, true); }
+      } }))))));
+  root.replaceChildren(toolbar,
+    h("p", { class: "mnote", textContent: "Only visitors who ticked the consent box appear here. Each row is one person; click “View resume” to see their finished resume." }),
+    h("div", { class: "sheet-wrap" }, table));
+}
+
+// ---------- Password & hint ----------
+async function loadSecurity() {
+  const root = $("#tab-security");
+  let info = { hint: "", customPassword: false };
+  try { info = await api("/api/admin/security"); } catch (err) { root.replaceChildren(h("div", { class: "box empty", textContent: err.message })); return; }
+  const pwForm = h("form", { class: "box" },
+    h("h3", { textContent: "Change password" }),
+    h("label", { class: "lbl" }, "Current password", h("input", { type: "password", name: "currentPassword", autocomplete: "current-password", required: true })),
+    h("label", { class: "lbl" }, "New password", h("input", { type: "password", name: "newPassword", autocomplete: "new-password", required: true })),
+    h("label", { class: "lbl" }, "Confirm new password", h("input", { type: "password", name: "confirm", autocomplete: "new-password", required: true })),
+    h("button", { type: "submit", textContent: "Save new password" }),
+    h("p", { class: "mnote", style: "margin-top:12px", textContent: "If you ever forget your password, use “Forgot password?” on the sign-in page with your recovery key (the original administrator password)." }));
+  pwForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (pwForm.newPassword.value !== pwForm.confirm.value) return toast("The two new passwords don't match.", true);
+    try {
+      await api("/api/admin/security", { method: "PUT", body: JSON.stringify({ currentPassword: pwForm.currentPassword.value, newPassword: pwForm.newPassword.value, hint: hintForm.hint.value }) });
+      pwForm.reset(); toast("Password changed");
+    } catch (err) { toast(err.message, true); }
+  });
+  const hintForm = h("form", { class: "box" },
+    h("h3", { textContent: "Password hint" }),
+    h("p", { class: "mnote", textContent: "The hint is shown to anyone who clicks “Show password hint” on the sign-in page, so write something that reminds you without giving the password away." }),
+    h("label", { class: "lbl" }, "Hint", h("input", { name: "hint", maxLength: 200, value: info.hint || "", placeholder: "e.g. My favorite place + the year" })),
+    h("label", { class: "lbl" }, "Current password (to confirm)", h("input", { type: "password", name: "currentPassword", autocomplete: "current-password", required: true })),
+    h("button", { type: "submit", textContent: "Save hint" }));
+  hintForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/api/admin/security", { method: "PUT", body: JSON.stringify({ currentPassword: hintForm.currentPassword.value, hint: hintForm.hint.value }) });
+      hintForm.currentPassword.value = ""; toast(hintForm.hint.value.trim() ? "Hint saved" : "Hint removed");
+    } catch (err) { toast(err.message, true); }
+  });
+  root.replaceChildren(h("div", { class: "sec-grid" }, pwForm, hintForm));
+}
+
+// ---------- Toast ----------
+function toast(text, bad) {
+  const t = h("div", { textContent: text, style: `position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:50;padding:12px 22px;border-radius:50px;font-size:.9rem;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:flowUp .4s var(--ease);background:${bad ? "#b42318" : "#1f7a4d"}` });
+  document.body.append(t); setTimeout(() => t.remove(), 3200);
+}
+
+// ---------- Boot ----------
+const me = await fetch("/api/admin/me").then((r) => r.json()).catch(() => ({ admin: false, configured: true }));
+if (me.admin) showDash();
+else showLogin(me.configured === false ? "The admin password hasn't been set up yet." : "");
+</script>
+</body>
+</html>

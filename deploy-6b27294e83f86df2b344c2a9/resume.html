@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Your Resume — Project by Bekesher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .for-tag { display:inline-block; margin-top:14px; padding:5px 16px; border-radius:50px; border:1px solid var(--gold); color:var(--navy); font-size:.75rem; letter-spacing:3px; text-transform:uppercase; background:rgba(255,255,255,.6); }
+  .switch { font-size:.85rem; color:var(--muted); }
+  .consent { display:flex; gap:12px; align-items:flex-start; margin:22px 0 4px; padding:14px 16px; border-radius:14px; border:1px solid var(--line, #e3e6ee); background:rgba(255,255,255,.7); cursor:pointer; transition:border-color .3s, background .3s; }
+  .consent input { width:20px; height:20px; margin:2px 0 0; flex:none; accent-color:var(--navy2, #1d2d50); cursor:pointer; }
+  .consent b { display:block; color:var(--navy); font-weight:500; }
+  .consent small { display:block; margin-top:3px; color:var(--muted); font-size:.84rem; line-height:1.45; }
+  .consent.on { border-color:var(--gold); background:#fbf6ea; }
+  .share-status { text-align:center; font-size:.88rem; color:var(--muted); margin:10px 0 0; min-height:1.2em; }
+  .share-status.ok { color:#1f7a4d; } .share-status.bad { color:#b42318; }
+</style>
+</head>
+<body class="page-fade">
+  <nav class="topbar up" style="--d:0">
+    <a class="pill" href="/" id="back"><span aria-hidden="true">←</span> Choose entrance</a>
+    <div class="right">
+      <a class="pill" href="/admin" aria-label="Administrator login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        Admin
+      </a>
+    </div>
+  </nav>
+
+<div class="container">
+  <header class="hero">
+    <div class="emblem up" style="--d:1"><img src="/assets/bekesher-logo.png" alt="Bekesher" width="602" height="170"></div>
+    <div class="eyebrow up" style="--d:2" id="eyebrow">✦ Project by Bekesher ✦</div>
+    <h1 class="up" style="--d:3">Create Your <em>Resume</em></h1>
+    <div class="ornament up" style="--d:4" aria-hidden="true"><span>◆ ❖ ◆</span></div>
+    <p class="up" style="--d:5" id="intro">Fill in your details and receive an elegant, ready-to-share resume.</p>
+    <div class="up" style="--d:6"><span class="for-tag" id="forTag"></span></div>
+  </header>
+
+  <form id="form" class="card up" style="--d:6" novalidate>
+    <div class="skeleton" style="width:40%"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton" style="width:70%"></div>
+  </form>
+
+  <section id="picker" class="card picker hidden" aria-labelledby="pickerTitle">
+    <div class="eyebrow">✦ Choose a design ✦</div>
+    <h2 id="pickerTitle">How should your resume look?</h2>
+    <p class="picker-sub">Pick one of the designs below. You can always come back and choose another.</p>
+    <div class="design-grid" id="designGrid"></div>
+    <div class="actions"><button type="button" class="secondary" id="pickerEdit" style="margin-left:0">← Edit my answers</button></div>
+  </section>
+
+  <div id="paperWrap" class="paper-wrap hidden"><div id="resume" class="paper resume"></div></div>
+  <p id="paperNote" class="paper-note hidden">Letter size · 8.5 × 11 in</p>
+  <div id="actions" class="actions hidden">
+    <button type="button" id="exportBtn" aria-haspopup="dialog">Print / Download</button>
+    <button type="button" class="secondary" id="designBtn">Choose another design</button>
+    <button type="button" class="secondary" id="editBtn">Edit</button>
+  </div>
+  <p id="shareStatus" class="share-status hidden" role="status"></p>
+</div>
+
+<div id="exportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <button type="button" class="modal-close" data-close aria-label="Close">✕</button>
+    <div class="eyebrow">✦ Letter size · 8.5 × 11 ✦</div>
+    <h3 id="exportTitle">Print or download</h3>
+    <div class="export-grid">
+      <button type="button" class="export-opt" data-format="png"><span class="ic">🖼</span><b>Download PNG</b><small>High-quality image</small></button>
+      <button type="button" class="export-opt" data-format="jpg"><span class="ic">📷</span><b>Download JPG</b><small>Smaller image file</small></button>
+      <button type="button" class="export-opt" data-format="pdf"><span class="ic">📄</span><b>Download PDF</b><small>Ready to send</small></button>
+      <button type="button" class="export-opt" data-format="print"><span class="ic">🖨</span><b>Print</b><small>Letter paper</small></button>
+    </div>
+    <p id="exportStatus" class="export-status" role="status"></p>
+  </div>
+</div>
+
+<script type="module">
+import { loadContent, track, reveal, go } from "/assets/common.js";
+
+const gender = new URLSearchParams(location.search).get("for");
+if (gender !== "man" && gender !== "woman") location.replace("/");
+track("pageview", { page: "resume", gender });
+
+document.getElementById("back").addEventListener("click", (e) => { e.preventDefault(); go("/"); });
+
+const form = document.getElementById("form");
+const resumeEl = document.getElementById("resume");
+const paperWrap = document.getElementById("paperWrap");
+const paperNote = document.getElementById("paperNote");
+const actions = document.getElementById("actions");
+
+const CODES = [
+  'USA (+1)','Canada - Montreal / Toronto (+1)','Israel (+972)','UK - London (+44)',
+  'France (+33)','Belgium - Antwerp (+32)','Switzerland (+41)','Netherlands (+31)',
+  'Germany (+49)','Italy (+39)','Spain (+34)','Russia (+7)','Ukraine (+380)',
+  'Australia (+61)','South Africa (+27)','Argentina (+54)','Brazil (+55)','Mexico (+52)','Other'
+];
+
+// ---------- tiny DOM helper ----------
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k in el && k !== "list") el[k] = v;
+    else el.setAttribute(k, v);
+  }
+  kids.flat().forEach((c) => c != null && el.append(c));
+  return el;
+}
+const fillCodes = (sel) => CODES.forEach((c) => sel.append(h("option", { value: c, textContent: c })));
+const removeBtn = (row, after) => h("button", { type: "button", class: "x", textContent: "✕", "aria-label": "Remove", onclick: () => { row.remove(); after?.(); } });
+
+// ---------- field renderers ----------
+function labelEl(f, control) {
+  return h("label", { class: "lbl" }, f.label, f.required ? h("span", { class: "req", textContent: " *" }) : null, control);
+}
+
+function listField(f) {
+  const box = h("div", { class: "list-items" });
+  const add = () => {
+    const row = h("div", { class: "pref-item" });
+    row.append(h("input", { class: "list-input", placeholder: f.placeholder || "" }), removeBtn(row));
+    box.append(row);
+  };
+  add();
+  return h("div", { "data-field": f.id },
+    h("div", { class: "lbl", style: "margin-top:18px", textContent: f.label }),
+    box,
+    h("button", { type: "button", class: "add", textContent: "+ Add another", onclick: add }));
+}
+
+function contactField(f) {
+  const wrap = h("div", { "data-field": f.id, class: "contact-field" });
+  const emails = h("div"), phones = h("div"), refs = h("div");
+  const addEmail = () => { const r = h("div", { class: "pref-item" }); r.append(h("input", { type: "email", class: "email-input", placeholder: "name@example.com" }), removeBtn(r)); emails.append(r); };
+  const addPhone = () => {
+    const r = h("div", { class: "pref-item phone-item" });
+    const cc = h("select", { class: "p-cc", style: "margin-top:0" }); fillCodes(cc);
+    r.append(h("div", { class: "phone-row", style: "flex:1" }, cc, h("input", { type: "tel", class: "p-num", placeholder: "Number", style: "margin-top:0" })), removeBtn(r));
+    phones.append(r);
+  };
+  const renumber = () => refs.querySelectorAll(".ref-title").forEach((t, i) => (t.textContent = "Reference " + (i + 1)));
+  const mk = (t, el) => h("div", {}, h("div", { class: "lbl", textContent: t }), el);
+  const addRef = () => {
+    const box = h("div", { class: "ref-item" });
+    const cc = h("select", { class: "r-cc" }); fillCodes(cc);
+    box.append(h("div", { class: "ref-title" }), removeBtn(box, renumber),
+      mk("Name", h("input", { class: "r-name" })),
+      mk("Relation (e.g. Rabbi, Family friend)", h("input", { class: "r-rel" })),
+      mk("Phone", h("div", { class: "phone-row" }, cc, h("input", { type: "tel", class: "r-num", placeholder: "Number" }))));
+    refs.append(box); renumber();
+  };
+  addEmail(); addPhone(); addRef();
+
+  const block = (key, title, list, addFn, addText) =>
+    h("div", { class: "method-block hidden", "data-block": key }, h("div", { class: "lbl", textContent: title }), list,
+      h("button", { type: "button", class: "add", textContent: addText, onclick: addFn }));
+  const blocks = {
+    email: block("email", "Email addresses", emails, addEmail, "+ Add email"),
+    phone: block("phone", "Phone numbers", phones, addPhone, "+ Add phone number"),
+    ref: block("ref", "References", refs, addRef, "+ Add reference"),
+  };
+  const toggle = (key, text) => h("label", { class: "method" },
+    h("input", { type: "checkbox", "data-toggle": key, onchange: (e) => blocks[key].classList.toggle("hidden", !e.target.checked) }), " " + text);
+
+  wrap.append(
+    h("div", { class: "lbl", textContent: f.label }),
+    h("div", { class: "methods" }, toggle("email", "By email"), toggle("phone", "By phone"), toggle("ref", "Through a reference")),
+    blocks.email, blocks.phone, blocks.ref);
+  return wrap;
+}
+
+function renderField(f) {
+  const common = { name: f.id, required: !!f.required, placeholder: f.placeholder || "" };
+  switch (f.type) {
+    case "textarea": return labelEl(f, h("textarea", common));
+    case "select": {
+      const s = h("select", { name: f.id, required: !!f.required });
+      if (f.required) s.append(h("option", { value: "", textContent: "Select…" }));
+      (f.options || []).forEach((o) => s.append(h("option", { value: o, textContent: o })));
+      if (!(f.options || []).some((o) => /^other$/i.test(o.trim()))) return labelEl(f, s);
+      const other = h("input", { name: f.id + "__other", placeholder: "Please specify", style: "display:none;margin-top:8px" });
+      s.addEventListener("change", () => {
+        const on = /^other$/i.test(s.value.trim());
+        other.style.display = on ? "" : "none"; other.required = on && !!f.required;
+        if (on) other.focus();
+      });
+      return labelEl(f, h("div", {}, s, other));
+    }
+    case "date": case "age": return labelEl(f, h("input", { ...common, type: "date" }));
+    case "photo": return labelEl(f, h("input", { type: "file", accept: "image/*", "data-photo": f.id, required: !!f.required }));
+    case "list": return listField(f);
+    case "contact": return contactField(f);
+    default: return labelEl(f, h("input", common));
+  }
+}
+
+function buildForm(q) {
+  form.replaceChildren();
+  q.sections.forEach((s, si) => {
+    const fs = h("fieldset", {}, h("legend", { textContent: s.title }));
+    let row = null;
+    s.fields.forEach((f) => {
+      const el = renderField(f);
+      if (f.width === "half") {
+        if (!row) { row = h("div", { class: "row" }); fs.append(row); }
+        row.append(h("div", {}, el));
+        if (row.children.length === 2) row = null;
+      } else { row = null; fs.append(el); }
+    });
+    form.append(fs);
+    reveal(fs, Math.min(si, 3));
+  });
+  const consentBox = h("input", { type: "checkbox", id: "consent", onchange: (e) => consentLabel.classList.toggle("on", e.target.checked) });
+  const consentLabel = h("label", { class: "consent", for: "consent" }, consentBox,
+    h("span", {}, h("b", { textContent: "I agree to share my information and resume with the Bekesher team" }),
+      h("small", { textContent: "Optional. If you tick this, your answers and finished resume are sent to the Bekesher team. If you leave it empty, nothing is sent and your resume stays on your device." })));
+  form.append(consentLabel);
+  form.append(h("p", { class: "lbl", style: "color:#e11d48;display:none", id: "err", role: "alert" }));
+  form.append(h("button", { type: "submit", textContent: "Create my resume" }));
+}
+
+// ---------- resume ----------
+function calcAge(dateStr) {
+  const b = new Date(dateStr), t = new Date();
+  let age = t.getFullYear() - b.getFullYear();
+  const m = t.getMonth() - b.getMonth();
+  if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
+  return age;
+}
+const fmtDate = (v) => { const d = new Date(v + "T00:00"); return isNaN(d) ? v : d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); };
+function phoneText(cc, num) {
+  const code = (cc.match(/\(([^)]*)\)/) || [])[1] || "";
+  const place = cc.replace(/\s*\(.*\)/, "");
+  return `${code.startsWith("+") ? code + " " : ""}${num}  ${place ? "(" + place + ")" : ""}`.trim();
+}
+const sectionEl = (title, ...content) => h("div", { class: "section" }, h("h3", { textContent: title }), ...content);
+const contactItem = (label, value) => h("div", { class: "contact-item" }, h("b", { textContent: label + ": " }), value);
+
+function contactSection(f) {
+  const w = form.querySelector(`[data-field="${CSS.escape(f.id)}"]`);
+  const on = (k) => w.querySelector(`[data-toggle="${k}"]`).checked;
+  const items = [];
+  if (on("email")) w.querySelectorAll(".email-input").forEach((i) => i.value.trim() && items.push(contactItem("Email", i.value.trim())));
+  if (on("phone")) w.querySelectorAll(".phone-item").forEach((r) => {
+    const n = r.querySelector(".p-num").value.trim();
+    if (n) items.push(contactItem("Phone", phoneText(r.querySelector(".p-cc").value, n)));
+  });
+  let n = 0;
+  if (on("ref")) w.querySelectorAll(".ref-item").forEach((r) => {
+    const name = r.querySelector(".r-name").value.trim(), rel = r.querySelector(".r-rel").value.trim();
+    const num = r.querySelector(".r-num").value.trim();
+    if (!name && !num) return;
+    let t = name + (rel ? ` (${rel})` : "");
+    if (num) t += (t ? " - " : "") + phoneText(r.querySelector(".r-cc").value, num);
+    items.push(contactItem("Reference " + ++n, t));
+  });
+  return items.length ? sectionEl(f.resumeLabel || "Contact", ...items) : null;
+}
+
+const readFile = (file) => new Promise((res) => { const r = new FileReader(); r.onload = (e) => res(e.target.result); r.readAsDataURL(file); });
+
+async function buildResume(q) {
+  const fd = new FormData(form);
+  const fields = q.sections.flatMap((s) => s.fields);
+  let title = null, photo = null;
+  const chips = [], body = [];
+
+  for (const f of fields) {
+    if (f.display === "hidden") continue;
+    let val = (fd.get(f.id) || "").toString().trim();
+    if (f.type === "select" && /^other$/i.test(val)) val = (fd.get(f.id + "__other") || "").toString().trim() || val;
+    if (f.type === "photo") {
+      const file = form.querySelector(`[data-photo="${CSS.escape(f.id)}"]`)?.files[0];
+      if (file && !photo) photo = await readFile(file);
+      continue;
+    }
+    if (f.type === "contact") { const s = contactSection(f); if (s) body.push(s); continue; }
+    if (f.type === "list") {
+      const items = [...form.querySelectorAll(`[data-field="${CSS.escape(f.id)}"] .list-input`)].map((i) => i.value.trim()).filter(Boolean);
+      if (items.length) body.push(sectionEl(f.resumeLabel || f.label, h("ul", {}, items.map((t) => h("li", { textContent: t })))));
+      continue;
+    }
+    if (!val) continue;
+    const shown = f.type === "age" ? `Age ${calcAge(val)}` : f.type === "date" ? fmtDate(val) : val;
+    if (f.display === "title" && !title) title = val;
+    else if (f.display === "chip") chips.push(f.type === "age" || f.type === "select" ? shown : f.resumeLabel ? `${f.resumeLabel}: ${shown}` : shown);
+    else body.push(sectionEl(f.resumeLabel || f.label, h("p", { textContent: shown })));
+  }
+
+  const top = h("div", { class: "resume-top" },
+    photo ? h("img", { src: photo, alt: "Photo" }) : null,
+    h("div", {}, h("h2", { textContent: title || "My Resume" }), h("div", { class: "chips" }, chips.map((c) => h("span", { class: "chip", textContent: c })))));
+  const bodyEl = h("div", { class: "resume-body" }, body);
+  resumeEl.replaceChildren(top, bodyEl);
+}
+
+// ---------- answers for sharing with the Bekesher team ----------
+function contactText(f) {
+  const w = form.querySelector(`[data-field="${CSS.escape(f.id)}"]`);
+  const on = (k) => w.querySelector(`[data-toggle="${k}"]`).checked;
+  const out = [];
+  if (on("email")) w.querySelectorAll(".email-input").forEach((i) => i.value.trim() && out.push("Email: " + i.value.trim()));
+  if (on("phone")) w.querySelectorAll(".phone-item").forEach((r) => {
+    const n = r.querySelector(".p-num").value.trim();
+    if (n) out.push("Phone: " + phoneText(r.querySelector(".p-cc").value, n));
+  });
+  if (on("ref")) w.querySelectorAll(".ref-item").forEach((r, i) => {
+    const name = r.querySelector(".r-name").value.trim(), rel = r.querySelector(".r-rel").value.trim(), num = r.querySelector(".r-num").value.trim();
+    if (!name && !num) return;
+    out.push(`Reference: ${name}${rel ? ` (${rel})` : ""}${num ? " - " + phoneText(r.querySelector(".r-cc").value, num) : ""}`);
+  });
+  return out.join("\n");
+}
+function collectAnswers(q) {
+  const fd = new FormData(form);
+  const answers = [];
+  let name = "";
+  for (const f of q.sections.flatMap((s) => s.fields)) {
+    let value = "";
+    if (f.type === "photo") {
+      value = form.querySelector(`[data-photo="${CSS.escape(f.id)}"]`)?.files[0] ? "Photo included on resume" : "";
+    } else if (f.type === "contact") value = contactText(f);
+    else if (f.type === "list") value = [...form.querySelectorAll(`[data-field="${CSS.escape(f.id)}"] .list-input`)].map((i) => i.value.trim()).filter(Boolean).join("\n");
+    else {
+      value = (fd.get(f.id) || "").toString().trim();
+      if (value && f.type === "age") value = `${fmtDate(value)} (age ${calcAge(value)})`;
+      else if (value && f.type === "date") value = fmtDate(value);
+    }
+    if (!name && f.display === "title") name = value;
+    answers.push({ label: f.label, value });
+  }
+  return { name, answers };
+}
+
+let shareToken = null, contentVersion = 0, sharedKey = null;
+const shareStatus = document.getElementById("shareStatus");
+function setShare(text, cls) {
+  shareStatus.textContent = text;
+  shareStatus.className = "share-status" + (cls ? " " + cls : "");
+}
+async function shareResume(q) {
+  setShare("Sending your resume to the Bekesher team…");
+  const { name, answers } = collectAnswers(q);
+  let image = null;
+  try { image = (await renderCanvas(1.5)).toDataURL("image/jpeg", 0.85); } catch (err) { console.error(err); }
+  try {
+    const r = await fetch("/api/submissions", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ consent: true, gender, name, answers, image, token: shareToken }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "Could not send");
+    shareToken = data.token;
+    setShare("✓ Shared with the Bekesher team", "ok");
+  } catch (err) {
+    console.error(err);
+    sharedKey = null;
+    setShare("We couldn't send your resume to the Bekesher team. Choose a design again to retry.", "bad");
+  }
+}
+
+// ---------- letter-size page (8.5 x 11 in = 816 x 1056 px at 96dpi) ----------
+const PAGE_W = 816, PAGE_H = 1056;
+function scalePaper() {
+  const avail = paperWrap.parentElement.clientWidth;
+  const s = Math.min(1, avail / PAGE_W);
+  paperWrap.style.width = PAGE_W * s + "px";
+  paperWrap.style.height = PAGE_H * s + "px";
+  resumeEl.style.transform = `scale(${s})`;
+}
+function fitTo(el) {
+  let fs = 16;
+  el.style.setProperty("--fs", fs + "px");
+  while (el.scrollHeight > PAGE_H + 1 && fs > 7) {
+    fs -= 0.25;
+    el.style.setProperty("--fs", fs + "px");
+  }
+}
+async function fitPaper() {
+  try { await document.fonts.ready; } catch {}
+  fitTo(resumeEl);
+  scalePaper();
+}
+window.addEventListener("resize", () => {
+  if (!paperWrap.classList.contains("hidden")) scalePaper();
+  if (!picker.classList.contains("hidden")) scaleThumbs();
+});
+
+// ---------- design picker ----------
+const DESIGNS = [
+  { id: "classic", name: "Classic", desc: "Navy header with gold accents" },
+  { id: "minimal", name: "Minimal", desc: "Clean black & white" },
+  { id: "sidebar", name: "Sidebar", desc: "Details in a side column" },
+  { id: "elegant", name: "Elegant", desc: "Soft ivory with rose tones" },
+];
+const picker = document.getElementById("picker");
+const designGrid = document.getElementById("designGrid");
+let design = null;
+
+function scaleThumbs() {
+  designGrid.querySelectorAll(".thumb").forEach((t) => {
+    t.firstElementChild.style.transform = `scale(${t.clientWidth / PAGE_W})`;
+  });
+}
+async function renderPicker() {
+  designGrid.replaceChildren(...DESIGNS.map((d) => {
+    const copy = resumeEl.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.removeAttribute("style");
+    copy.className = `paper resume d-${d.id}`;
+    copy.setAttribute("aria-hidden", "true");
+    return h("button", { type: "button", class: "design-opt" + (d.id === design ? " on" : ""), "data-design": d.id, onclick: () => chooseDesign(d.id) },
+      h("div", { class: "thumb" }, copy),
+      h("b", { textContent: d.name }),
+      h("small", { textContent: d.desc }));
+  }));
+  try { await document.fonts.ready; } catch {}
+  designGrid.querySelectorAll(".thumb > .paper").forEach(fitTo);
+  scaleThumbs();
+}
+
+// ---------- export ----------
+const loadScript = (src) => new Promise((res, rej) => {
+  if (document.querySelector(`script[src="${src}"]`)) return res();
+  const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.append(el);
+});
+async function renderCanvas(scale = 2.5) {
+  await loadScript("https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js");
+  return window.html2canvas(resumeEl, {
+    scale, backgroundColor: "#ffffff", useCORS: true, width: PAGE_W, height: PAGE_H,
+    windowWidth: Math.max(PAGE_W + 40, document.documentElement.clientWidth),
+    onclone: (doc) => {
+      const st = doc.createElement("style");
+      st.textContent = "*{animation:none!important;transition:none!important}.reveal,.up{opacity:1!important;transform:none!important}";
+      doc.head.append(st);
+      const p = doc.getElementById("resume"); p.style.transform = "none"; p.style.boxShadow = "none";
+    },
+  });
+}
+function fileName(ext) {
+  const t = (resumeEl.querySelector("h2")?.textContent || "resume").trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+  return `${t || "resume"}-resume.${ext}`;
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = h("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const toBlob = (canvas, type, q) => new Promise((res) => canvas.toBlob(res, type, q));
+
+const modal = document.getElementById("exportModal");
+const statusEl = document.getElementById("exportStatus");
+const openModal = () => { statusEl.textContent = ""; modal.classList.remove("hidden"); modal.querySelector(".export-opt").focus(); };
+const closeModal = () => modal.classList.add("hidden");
+document.getElementById("exportBtn").addEventListener("click", openModal);
+modal.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", closeModal));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.classList.contains("hidden")) closeModal(); });
+
+modal.querySelectorAll(".export-opt").forEach((btn) => btn.addEventListener("click", async () => {
+  const fmt = btn.dataset.format;
+  track("resume_export", { page: "resume", gender, format: fmt });
+  if (fmt === "print") { closeModal(); setTimeout(() => window.print(), 150); return; }
+  const opts = modal.querySelectorAll(".export-opt");
+  opts.forEach((b) => (b.disabled = true));
+  statusEl.textContent = "Preparing your file…";
+  try {
+    const canvas = await renderCanvas();
+    if (fmt === "png") downloadBlob(await toBlob(canvas, "image/png"), fileName("png"));
+    else if (fmt === "jpg") downloadBlob(await toBlob(canvas, "image/jpeg", 0.95), fileName("jpg"));
+    else {
+      await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
+      const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "in", format: "letter" });
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 8.5, 11);
+      pdf.save(fileName("pdf"));
+    }
+    statusEl.textContent = "Downloaded ✓";
+    setTimeout(closeModal, 700);
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = "Something went wrong — please try again.";
+  } finally {
+    opts.forEach((b) => (b.disabled = false));
+  }
+}));
+
+// ---------- boot ----------
+const { site, questions } = await loadContent();
+const q = questions[gender] || questions.man;
+document.getElementById("eyebrow").textContent = `✦ ${site.brand || "Project by Bekesher"} ✦`;
+if (q.intro) document.getElementById("intro").textContent = q.intro;
+document.getElementById("forTag").textContent = gender === "woman" ? (site.womanTitle || "For Women") : (site.manTitle || "For Men");
+buildForm(q);
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = document.getElementById("err");
+  if (!form.checkValidity()) {
+    const bad = form.querySelector(":invalid");
+    err.textContent = "Please fill in the required fields marked with *.";
+    err.style.display = "block";
+    bad?.focus(); bad?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  err.style.display = "none";
+  await buildResume(q);
+  contentVersion++;
+  track("resume_created", { page: "resume", gender });
+  showStep("picker");
+  await renderPicker();
+});
+
+function showStep(step) {
+  form.classList.toggle("hidden", step !== "form");
+  picker.classList.toggle("hidden", step !== "picker");
+  [paperWrap, paperNote, actions].forEach((el) => el.classList.toggle("hidden", step !== "resume"));
+  if (step !== "resume") shareStatus.classList.add("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function chooseDesign(id) {
+  design = id;
+  designGrid.querySelectorAll(".design-opt").forEach((b) => b.classList.toggle("on", b.dataset.design === id));
+  resumeEl.className = `paper resume d-${id}`;
+  showStep("resume");
+  await fitPaper();
+  resumeEl.style.animation = "none"; resumeEl.offsetHeight; resumeEl.style.animation = "flowUp .8s var(--ease)";
+  const consent = document.getElementById("consent").checked;
+  shareStatus.classList.toggle("hidden", !consent);
+  const key = contentVersion + ":" + id;
+  if (consent && key !== sharedKey) { sharedKey = key; shareResume(q); }
+}
+
+document.getElementById("designBtn").addEventListener("click", () => { showStep("picker"); scaleThumbs(); });
+document.getElementById("pickerEdit").addEventListener("click", () => showStep("form"));
+document.getElementById("editBtn").addEventListener("click", () => showStep("form"));
+</script>
+<script type="module" src="/assets/contact.js"></script>
+</body>
+</html>
